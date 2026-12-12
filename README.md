@@ -4,20 +4,28 @@ Full-stack e-commerce web application for **Gold Ornaments**, **Silver Ornaments
 
 **Tech Stack:** Java 21, Spring Boot 4.2, Spring Data JPA, Spring Security + JWT, MySQL 8, Razorpay Java SDK (Test Mode), React 19, Vite, React Router, Axios, Tailwind CSS v4.
 
-## Project Structure
-- `backend/` — Spring Boot REST API (`com.aurum.store`), entities, services, JWT security, Razorpay integration, and local `uploads/` storage.
-- `frontend/` — React + Vite + Tailwind CSS v4 customer storefront and Admin dashboard.
-- `database/schema.sql` — MySQL 8 DDL matching the JPA entities.
-- `docs/` — Architecture & ER diagram, API list, setup & deployment guide, test credentials, and interview notes.
+## Live Links
+- **Storefront (Vercel):** https://aurum-jewellery-store.vercel.app/
+- **Backend API (Render):** https://aurum-jewellery-store-n16y.onrender.com/ (`GET /api/health` → `{"status":"UP"}`)
+- **Database:** Aiven Cloud MySQL 8
+- **GitHub Repository:** https://github.com/Chetan-Amaravati/aurum-jewellery-store
 
-## Quick Start
+*(Note: On Render's free tier, the backend sleeps after 15 minutes of inactivity; the first request after idle takes ~30–50 seconds to wake up.)*
+
+## Project Structure
+- `backend/` — Spring Boot REST API (`com.aurum.store`), entities, services, JWT security, Razorpay integration, `Dockerfile`, and `uploads/seed/` images.
+- `frontend/` — React + Vite + Tailwind CSS v4 customer storefront, Admin dashboard, luxury banners (`public/banners/`), and `vercel.json`.
+- `database/schema.sql` — MySQL 8 DDL matching the JPA entities.
+- `docs/` — Architecture & Mermaid ER diagram, API list, setup & deployment guide, test credentials, and interview notes.
+
+## Quick Start (Local)
 
 ### 1. Backend (`http://localhost:8080`)
-Set environment variables in PowerShell (do not commit secrets):
+Set environment variables in PowerShell (never commit secrets):
 ```powershell
 cd backend
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-21.0.11"
-$env:DB_USERNAME = "root"
+$env:DB_USERNAME = "aurum_user"
 $env:DB_PASSWORD = "<your_mysql_password>"
 $env:JWT_SECRET = "<at_least_32_char_random_secret>"
 $env:RAZORPAY_KEY_ID = "rzp_test_..."
@@ -26,7 +34,7 @@ $env:RAZORPAY_KEY_SECRET = "<your_razorpay_test_secret>"
 ```
 On first startup on an empty database, `DataInitializer` seeds:
 - 3 categories: `gold`, `silver`, `diamond`
-- 24 products (8 per category) with 3 placeholder SVG images each under `uploads/seed/`
+- 24 products (8 per category) with 3 square `800×800` `.jpg` images each under `backend/uploads/seed/`
 - Demo accounts (see `docs/05-test-credentials.md`)
 
 ### 2. Frontend (`http://localhost:5173`)
@@ -37,12 +45,7 @@ npm run dev
 ```
 
 ## Implemented & Verified Status
-- **Backend compilation & unit tests:** `mvnw.cmd compile` and `OrderServiceTest` + `CartServiceTest` (5 Mockito unit tests) pass.
-- **Frontend lint & production build:** `npm run lint` (0 errors) and `npm run build` pass.
-- **Implemented features:**
-  - JWT register/login/me + role-based security (`/api/admin/**` requires `ADMIN`).
-  - Public category & product catalog with search, price range, sorting, and pagination.
-  - Customer cart & wishlist scoped strictly to the authenticated JWT user.
-  - Server-side checkout calculation (paise), item price/name snapshots, Razorpay order creation, HMAC signature verification, stock deduction, and cart clearing.
-  - Admin dashboard: KPI summary & category sales report, product CRUD with multi-image upload (up to 5 images, 5MB limit), category management, order status transitions (`CONFIRMED -> SHIPPED -> DELIVERED`, or `CANCELLED` before shipping), and customer list.
-- **Requires local credentials at runtime:** Live MySQL 8 connection (`DB_PASSWORD`) and Razorpay Test Mode keys (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`) must be set in your environment to run full end-to-end checkout in the browser.
+- **Backend tests (`.\mvnw.cmd test`):** 6/6 tests passing (`CartServiceTest`, `OrderServiceTest`, and `StoreApplicationTests` against MySQL 8.0.45).
+- **Frontend build (`npm run lint` & `npm run build`):** 0 lint errors, production bundle builds cleanly.
+- **Live cloud checks:** Vercel frontend (`HTTP 200`), Render backend health (`UP`), 3 categories, 24 seeded products, seeded `.jpg` assets (`HTTP 200`), CORS (`https://aurum-jewellery-store.vercel.app`), and Customer/Admin JWT login verified against the deployed endpoints.
+- **Known limitation:** Live Razorpay Checkout popup requires valid `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` (Test Mode) configured in Render/local environment variables.
