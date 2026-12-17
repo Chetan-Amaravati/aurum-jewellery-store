@@ -28,14 +28,28 @@ $env:JAVA_HOME = "C:\Program Files\Java\jdk-21.0.11"
 $env:DB_USERNAME = "aurum_user"
 $env:DB_PASSWORD = "<your_mysql_password>"
 $env:JWT_SECRET = "<at_least_32_char_random_secret>"
+$env:SEED_DEMO_DATA = "true"
 $env:RAZORPAY_KEY_ID = "rzp_test_..."
 $env:RAZORPAY_KEY_SECRET = "<your_razorpay_test_secret>"
+$env:SPRING_PROFILES_ACTIVE = "dev"
 .\mvnw.cmd spring-boot:run
 ```
-On first startup on an empty database, `DataInitializer` seeds:
+With `SEED_DEMO_DATA=true`, first startup on an empty database allows `DataInitializer` to seed:
 - 3 categories: `gold`, `silver`, `diamond`
 - 24 products (8 per category) with 3 square `800×800` `.jpg` images each under `backend/uploads/seed/`
 - Demo accounts (see `docs/05-test-credentials.md`)
+
+For production deployments, omit `SEED_DEMO_DATA` (it defaults to `false`) and configure a strong `JWT_SECRET`.
+
+### Spring profiles
+- `dev` is the local default and may use local database defaults.
+- `test` uses H2 and is used by automated backend tests.
+- `prod` requires `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `APP_CORS_ORIGINS`, `RAZORPAY_KEY_ID`, and `RAZORPAY_KEY_SECRET`.
+
+Production example:
+```powershell
+$env:SPRING_PROFILES_ACTIVE = "prod"
+```
 
 ### 2. Frontend (`http://localhost:5173`)
 ```powershell

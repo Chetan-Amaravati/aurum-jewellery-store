@@ -10,7 +10,8 @@
 Backend (`backend/.env.example`):
 - `DB_USERNAME` (default `root`)
 - `DB_PASSWORD` (required for your local MySQL root user)
-- `JWT_SECRET` (32+ random characters; defaults to a local dev placeholder if unset)
+- `JWT_SECRET` (32+ random characters; required; application startup fails if missing or too short)
+- `SEED_DEMO_DATA` (set `true` only for local/demo seeding; defaults to `false`)
 - `APP_CORS_ORIGINS` (default `http://localhost:5173`)
 - `RAZORPAY_KEY_ID` (from Razorpay Dashboard → Account & Settings → API Keys in Test Mode)
 - `RAZORPAY_KEY_SECRET` (matching Razorpay Test Mode secret)
@@ -26,6 +27,7 @@ cd backend
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-21.0.11"
 $env:DB_USERNAME = "root"
 $env:DB_PASSWORD = "YOUR_MYSQL_PASSWORD"
+$env:SEED_DEMO_DATA = "true"
 $env:RAZORPAY_KEY_ID = "rzp_test_..."
 $env:RAZORPAY_KEY_SECRET = "YOUR_RAZORPAY_SECRET"
 .\mvnw.cmd spring-boot:run
@@ -45,6 +47,7 @@ npm run dev
 3. **Backend on Render / Railway (Docker using `backend/Dockerfile`):**
    - Connect your GitHub repo and set **Root Directory** to `backend` (Runtime: Docker).
    - Add Environment Variables: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET` (32+ chars), `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `APP_CORS_ORIGINS` (set to your Vercel URL once deployed).
+   - Do not set `SEED_DEMO_DATA=true` in production. It is disabled by default.
    - Deploy and verify `https://<your-backend>/api/health` returns `{"status":"UP"}`.
 4. **Frontend on Vercel:**
    - Connect the same GitHub repo and set **Root Directory** to `frontend` (Framework: Vite).
