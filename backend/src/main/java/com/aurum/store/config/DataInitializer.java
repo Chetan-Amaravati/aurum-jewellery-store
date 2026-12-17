@@ -40,6 +40,14 @@ public class DataInitializer implements CommandLineRunner {
 
 	@Value("${app.upload.dir:uploads}")
 	private String uploadDir;
+	@Value("${SEED_ADMIN_EMAIL:}")
+	private String adminEmail;
+	@Value("${SEED_ADMIN_PASSWORD:}")
+	private String adminPassword;
+	@Value("${SEED_CUSTOMER_EMAIL:}")
+	private String customerEmail;
+	@Value("${SEED_CUSTOMER_PASSWORD:}")
+	private String customerPassword;
 
 	@Override
 	@Transactional
@@ -52,18 +60,24 @@ public class DataInitializer implements CommandLineRunner {
 		if (userRepository.count() > 0) {
 			return;
 		}
+		if (adminEmail.isBlank() || adminPassword.isBlank()) {
+			throw new IllegalStateException("SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD are required when demo seeding is enabled");
+		}
 		userRepository.save(User.builder()
 			.name("Aurum Admin")
-			.email("admin@aurum.com")
-			.passwordHash(passwordEncoder.encode("Admin@123"))
+			.email(adminEmail.trim().toLowerCase())
+			.passwordHash(passwordEncoder.encode(adminPassword))
 			.phone("9876543210")
 			.role(Role.ADMIN)
 			.build());
 
+		if (customerEmail.isBlank() || customerPassword.isBlank()) {
+			return;
+		}
 		userRepository.save(User.builder()
 			.name("Aarohi Sharma")
-			.email("customer@aurum.com")
-			.passwordHash(passwordEncoder.encode("Customer@123"))
+			.email(customerEmail.trim().toLowerCase())
+			.passwordHash(passwordEncoder.encode(customerPassword))
 			.phone("9876501234")
 			.role(Role.CUSTOMER)
 			.build());

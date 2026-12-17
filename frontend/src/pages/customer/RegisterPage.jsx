@@ -23,8 +23,8 @@ export default function RegisterPage() {
       setError('Please enter your full name.')
       return
     }
-    if (form.password.length < 6) {
-      setError('Password must be at least 6 characters long.')
+    if (form.password.length < 10) {
+      setError('Password must be at least 10 characters long.')
       return
     }
 
@@ -110,7 +110,7 @@ export default function RegisterPage() {
 
           <div>
             <label htmlFor="reg-password" className="block text-xs font-semibold text-neutral-700 mb-1">
-              Password (min 6 characters)
+              Password (min 10 characters)
             </label>
             <input
               id="reg-password"

@@ -93,13 +93,6 @@ export default function LoginPage() {
             {submitting ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
-
-        <div className="mt-6 pt-5 border-t border-amber-100 text-xs text-neutral-600 space-y-1.5">
-          <p className="font-semibold text-neutral-700">Demo Credentials:</p>
-          <p>Customer: customer@aurum.com / Customer@123</p>
-          <p>Admin: admin@aurum.com / Admin@123</p>
-        </div>
-
         <p className="mt-5 text-sm text-center text-neutral-600">
           New to Aurum?{' '}
           <Link to="/register" className="text-maroon font-semibold hover:underline">
