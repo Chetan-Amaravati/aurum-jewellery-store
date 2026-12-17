@@ -5,6 +5,28 @@ import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../context/CartContext'
 import { formatInr, getErrorMessage } from '../../utils/formatters'
 
+function loadRazorpayScript() {
+  return new Promise((resolve, reject) => {
+    if (window.Razorpay) {
+      resolve()
+      return
+    }
+    const existing = document.querySelector('script[data-aurum-razorpay]')
+    if (existing) {
+      existing.addEventListener('load', resolve, { once: true })
+      existing.addEventListener('error', () => reject(new Error('Razorpay script failed to load')), { once: true })
+      return
+    }
+    const script = document.createElement('script')
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js'
+    script.async = true
+    script.dataset.aurumRazorpay = 'true'
+    script.onload = resolve
+    script.onerror = () => reject(new Error('Razorpay script failed to load'))
+    document.head.appendChild(script)
+  })
+}
+
 export default function CheckoutPage() {
   const { user } = useAuth()
   const { cart, refreshCart } = useCart()
@@ -49,6 +71,12 @@ export default function CheckoutPage() {
       return
     }
 
+    try {
+      await loadRazorpayScript()
+    } catch (scriptError) {
+      setError(getErrorMessage(scriptError, 'Razorpay Checkout script failed to load.'))
+      return
+    }
     if (typeof window.Razorpay !== 'function') {
       setError('Razorpay Checkout script failed to load. Please refresh the page and try again.')
       return

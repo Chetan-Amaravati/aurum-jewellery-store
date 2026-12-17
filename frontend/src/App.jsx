@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import AdminRoute from './components/AdminRoute'
 import Footer from './components/Footer'
@@ -5,17 +6,21 @@ import Navbar from './components/Navbar'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
-import AdminDashboardPage from './pages/admin/AdminDashboardPage'
-import CartPage from './pages/customer/CartPage'
-import CheckoutPage from './pages/customer/CheckoutPage'
-import HomePage from './pages/customer/HomePage'
-import LoginPage from './pages/customer/LoginPage'
-import OrderDetailPage from './pages/customer/OrderDetailPage'
-import OrdersPage from './pages/customer/OrdersPage'
-import ProductDetailPage from './pages/customer/ProductDetailPage'
-import ProductsPage from './pages/customer/ProductsPage'
-import RegisterPage from './pages/customer/RegisterPage'
-import WishlistPage from './pages/customer/WishlistPage'
+const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'))
+const CartPage = lazy(() => import('./pages/customer/CartPage'))
+const CheckoutPage = lazy(() => import('./pages/customer/CheckoutPage'))
+const HomePage = lazy(() => import('./pages/customer/HomePage'))
+const LoginPage = lazy(() => import('./pages/customer/LoginPage'))
+const OrderDetailPage = lazy(() => import('./pages/customer/OrderDetailPage'))
+const OrdersPage = lazy(() => import('./pages/customer/OrdersPage'))
+const ProductDetailPage = lazy(() => import('./pages/customer/ProductDetailPage'))
+const ProductsPage = lazy(() => import('./pages/customer/ProductsPage'))
+const RegisterPage = lazy(() => import('./pages/customer/RegisterPage'))
+const WishlistPage = lazy(() => import('./pages/customer/WishlistPage'))
+
+function RouteFallback() {
+  return <div className="mx-auto max-w-6xl p-6" role="status">Loading page...</div>
+}
 
 function App() {
   return (
@@ -25,6 +30,7 @@ function App() {
           <div className="min-h-screen flex flex-col bg-ivory text-neutral-900">
             <Navbar />
             <main className="flex-1">
+              <Suspense fallback={<RouteFallback />}>
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/products" element={<ProductsPage />} />
@@ -34,19 +40,11 @@ function App() {
 
                 <Route
                   path="/wishlist"
-                  element={
-                    <ProtectedRoute>
-                      <WishlistPage />
-                    </ProtectedRoute>
-                  }
+                  element={<WishlistPage />}
                 />
                 <Route
                   path="/cart"
-                  element={
-                    <ProtectedRoute>
-                      <CartPage />
-                    </ProtectedRoute>
-                  }
+                  element={<CartPage />}
                 />
                 <Route
                   path="/checkout"
@@ -84,6 +82,7 @@ function App() {
 
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
+              </Suspense>
             </main>
             <Footer />
           </div>

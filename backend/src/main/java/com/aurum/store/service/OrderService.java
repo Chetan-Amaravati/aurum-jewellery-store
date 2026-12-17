@@ -130,10 +130,15 @@ public class OrderService {
 		order.setRazorpayPaymentId(request.razorpayPaymentId());
 
 		for (OrderItem item : order.getItems()) {
-			Product product = item.getProduct();
-			int updatedStock = Math.max(0, product.getStock() - item.getQuantity());
-			product.setStock(updatedStock);
-			productRepository.save(product);
+			int updated = productRepository.decrementStockIfAvailable(
+				item.getProduct().getId(),
+				item.getQuantity()
+			);
+			if (updated != 1) {
+				throw new BadRequestException(
+					"Insufficient stock for " + item.getProductName()
+				);
+			}
 		}
 
 		cartItemRepository.deleteByUserId(customer.getId());
