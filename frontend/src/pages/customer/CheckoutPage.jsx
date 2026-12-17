@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import axiosClient from '../../api/axiosClient'
 import { useAuth } from '../../context/AuthContext'
@@ -42,6 +42,17 @@ export default function CheckoutPage() {
   const [error, setError] = useState('')
   const [statusMessage, setStatusMessage] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [savedAddresses, setSavedAddresses] = useState([])
+
+  useEffect(() => {
+    let active = true
+    axiosClient.get('/addresses')
+      .then((res) => {
+        if (active) setSavedAddresses(res.data)
+      })
+      .catch(() => {})
+    return () => { active = false }
+  }, [])
 
   const items = cart?.items || []
 
@@ -58,6 +69,18 @@ export default function CheckoutPage() {
     if (!form.shipCity.trim()) return 'City is required.'
     if (!/^[0-9]{6}$/.test(form.shipPincode.trim())) return 'Pincode must be a 6-digit number.'
     return ''
+  }
+
+  const applyAddress = (event) => {
+    const address = savedAddresses.find((item) => String(item.id) === event.target.value)
+    if (!address) return
+    setForm({
+      shipName: address.recipientName,
+      shipPhone: address.phone,
+      shipAddress: address.addressLine,
+      shipCity: address.city,
+      shipPincode: address.pincode,
+    })
   }
 
   const handleCheckout = async (e) => {
@@ -195,6 +218,24 @@ export default function CheckoutPage() {
           <h2 className="font-display text-xl text-maroon font-semibold mb-2">
             Shipping Details
           </h2>
+
+          {savedAddresses.length > 0 ? (
+            <label className="block text-xs font-semibold text-neutral-700">
+              Use a saved address
+              <select
+                defaultValue=""
+                onChange={applyAddress}
+                className="mt-1 w-full rounded-lg border border-amber-200 px-3.5 py-2.5 text-sm"
+              >
+                <option value="">Enter manually</option>
+                {savedAddresses.map((address) => (
+                  <option key={address.id} value={address.id}>
+                    {address.label} - {address.addressLine}, {address.city}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
