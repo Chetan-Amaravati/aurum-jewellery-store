@@ -91,3 +91,33 @@ CREATE TABLE IF NOT EXISTS order_items (
     CONSTRAINT fk_order_items_product FOREIGN KEY (product_id) REFERENCES products(id)
 );
 
+CREATE TABLE IF NOT EXISTS refresh_tokens (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    token_hash VARCHAR(64) NOT NULL UNIQUE,
+    expires_at TIMESTAMP(6) NOT NULL,
+    revoked BOOLEAN NOT NULL,
+    created_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    CONSTRAINT fk_refresh_tokens_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    token_hash VARCHAR(64) NOT NULL UNIQUE,
+    expires_at TIMESTAMP(6) NOT NULL,
+    used BOOLEAN NOT NULL,
+    CONSTRAINT fk_password_reset_tokens_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+DROP INDEX IF EXISTS idx_products_category_active_created ON products;
+CREATE INDEX idx_products_category_active_created ON products(category_id, active, created_at);
+DROP INDEX IF EXISTS idx_products_price ON products;
+CREATE INDEX idx_products_price ON products(price);
+DROP INDEX IF EXISTS idx_orders_user_created ON orders(user_id, created_at);
+CREATE INDEX idx_orders_user_created ON orders(user_id, created_at);
+DROP INDEX IF EXISTS idx_orders_status_created ON orders(status, created_at);
+CREATE INDEX idx_orders_status_created ON orders(status, created_at);
+DROP INDEX IF EXISTS idx_order_items_order ON order_items;
+CREATE INDEX idx_order_items_order ON order_items(order_id);
+
