@@ -18,6 +18,9 @@ export default function ProductDetailPage() {
   const [error, setError] = useState('')
   const [actionMsg, setActionMsg] = useState('')
   const [busy, setBusy] = useState(false)
+  const [reviews, setReviews] = useState([])
+  const [review, setReview] = useState({ rating: 5, comment: '' })
+  const [reviewMessage, setReviewMessage] = useState('')
 
   useEffect(() => {
     let active = true
@@ -39,10 +42,29 @@ export default function ProductDetailPage() {
         if (active) setLoading(false)
       })
 
+    axiosClient.get(`/products/${id}/reviews`)
+      .then((res) => { if (active) setReviews(res.data) })
+      .catch(() => {})
+
     return () => {
       active = false
     }
   }, [id])
+
+  const submitReview = async (event) => {
+    event.preventDefault()
+    if (!isAuthenticated) {
+      navigate('/login', { state: { from: { pathname: `/products/${id}` } } })
+      return
+    }
+    try {
+      await axiosClient.post(`/products/${id}/reviews`, review)
+      setReview({ rating: 5, comment: '' })
+      setReviewMessage('Review submitted for approval.')
+    } catch (err) {
+      setReviewMessage(getErrorMessage(err, 'Could not submit review'))
+    }
+  }
 
   if (loading) {
     return (
@@ -257,6 +279,31 @@ export default function ProductDetailPage() {
           </div>
         </div>
       </div>
+      <section className="mt-10 rounded-2xl border border-amber-200 bg-white p-6">
+        <h2 className="font-display text-xl text-maroon">Customer reviews</h2>
+        {reviews.length === 0 ? <p className="mt-3 text-sm text-neutral-600">No approved reviews yet.</p> : (
+          <div className="mt-4 space-y-3">
+            {reviews.map((item) => (
+              <article key={item.id} className="rounded-xl bg-ivory p-4">
+                <p className="text-sm font-semibold text-maroon">{item.customerName} · {item.rating}/5</p>
+                <p className="mt-1 text-sm text-neutral-700">{item.comment}</p>
+              </article>
+            ))}
+          </div>
+        )}
+        <form onSubmit={submitReview} className="mt-6 grid gap-3 sm:grid-cols-[100px_1fr]">
+          <label className="text-xs font-semibold">Rating
+            <select value={review.rating} onChange={(e) => setReview((c) => ({ ...c, rating: Number(e.target.value) }))} className="mt-1 w-full rounded-lg border border-amber-200 px-3 py-2">
+              {[5,4,3,2,1].map((rating) => <option key={rating} value={rating}>{rating}</option>)}
+            </select>
+          </label>
+          <label className="text-xs font-semibold">Comment
+            <textarea required maxLength={2000} value={review.comment} onChange={(e) => setReview((c) => ({ ...c, comment: e.target.value }))} className="mt-1 w-full rounded-lg border border-amber-200 px-3 py-2" />
+          </label>
+          {reviewMessage ? <p role="status" className="sm:col-span-2 text-sm text-maroon">{reviewMessage}</p> : null}
+          <button className="sm:col-span-2 rounded-lg bg-maroon py-2.5 text-sm font-semibold text-ivory">Submit review</button>
+        </form>
+      </section>
     </div>
   )
 }
