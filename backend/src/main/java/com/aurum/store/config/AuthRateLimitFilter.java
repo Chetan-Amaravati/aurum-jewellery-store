@@ -36,7 +36,10 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
 		FilterChain filterChain
 	) throws ServletException, IOException {
 		String uri = request.getRequestURI();
-		if (!("POST".equals(request.getMethod()) && (uri.endsWith("/api/auth/login") || uri.endsWith("/api/auth/register")))) {
+		if (!("POST".equals(request.getMethod())
+			&& (uri.endsWith("/api/auth/login")
+				|| uri.endsWith("/api/auth/register")
+				|| uri.endsWith("/api/auth/forgot-password")))) {
 			filterChain.doFilter(request, response);
 			return;
 		}
