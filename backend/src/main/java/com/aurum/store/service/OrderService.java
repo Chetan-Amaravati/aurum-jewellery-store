@@ -21,6 +21,8 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -188,6 +190,14 @@ public class OrderService {
 			? orderRepository.findByStatusOrderByCreatedAtDesc(status)
 			: orderRepository.findAllByOrderByCreatedAtDesc();
 		return orders.stream().map(OrderResponse::from).toList();
+	}
+
+	@Transactional(readOnly = true)
+	public Page<OrderResponse> listAllOrdersPaged(OrderStatus status, Pageable pageable) {
+		Page<Order> orders = status != null
+			? orderRepository.findByStatusOrderByCreatedAtDesc(status, pageable)
+			: orderRepository.findAllByOrderByCreatedAtDesc(pageable);
+		return orders.map(OrderResponse::from);
 	}
 
 	@Transactional(readOnly = true)
