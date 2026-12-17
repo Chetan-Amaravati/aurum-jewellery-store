@@ -64,6 +64,10 @@ public class AuthService {
 		return UserResponse.from(findByEmail(email));
 	}
 
+	public String extractEmail(String accessToken) {
+		return jwtService.extractEmail(accessToken);
+	}
+
 	public User findByEmail(String email) {
 		return userRepository.findByEmail(email.toLowerCase())
 			.orElseThrow(() -> new ResourceNotFoundException("User not found"));

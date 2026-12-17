@@ -11,6 +11,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import javax.imageio.ImageIO;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -55,20 +59,49 @@ public class FileStorageService {
 			if (file.getSize() > MAX_FILE_BYTES) {
 				throw new BadRequestException("Each image must be 5MB or smaller");
 			}
-			String ext = extractValidExtension(file.getOriginalFilename());
-			String storedName = UUID.randomUUID() + "." + ext;
+			BufferedImage image;
+			try {
+				validateMagicBytes(file.getBytes());
+				image = ImageIO.read(new ByteArrayInputStream(file.getBytes()));
+			} catch (IOException ex) {
+				throw new BadRequestException("The uploaded file is not a readable image");
+			}
+			if (image == null) {
+				throw new BadRequestException("The uploaded file is not a supported image");
+			}
+			if (image.getWidth() > 8000 || image.getHeight() > 8000) {
+				throw new BadRequestException("Image dimensions must be at most 8000 x 8000");
+			}
+			String storedName = UUID.randomUUID() + ".jpg";
 			Path destination = productUploadDir.resolve(storedName).normalize();
 			if (!destination.startsWith(productUploadDir)) {
 				throw new BadRequestException("Invalid file path");
 			}
 			try {
-				Files.copy(file.getInputStream(), destination, StandardCopyOption.REPLACE_EXISTING);
+				BufferedImage rgb = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_RGB);
+				Graphics2D graphics = rgb.createGraphics();
+				graphics.drawImage(image, 0, 0, null);
+				graphics.dispose();
+				ImageIO.write(rgb, "jpg", destination.toFile());
 			} catch (IOException ex) {
-				throw new IllegalStateException("Failed to save uploaded image", ex);
+				throw new BadRequestException("Failed to process uploaded image");
 			}
 			urls.add("/uploads/products/" + storedName);
 		}
 		return urls;
+	}
+
+	private void validateMagicBytes(byte[] bytes) {
+		if (bytes == null || bytes.length < 12) {
+			throw new BadRequestException("The uploaded file is not a supported image");
+		}
+		boolean jpeg = bytes[0] == (byte) 0xff && bytes[1] == (byte) 0xd8;
+		boolean png = bytes[0] == (byte) 0x89 && bytes[1] == 'P' && bytes[2] == 'N' && bytes[3] == 'G';
+		boolean webp = bytes[0] == 'R' && bytes[1] == 'I' && bytes[2] == 'F' && bytes[3] == 'F'
+			&& bytes[8] == 'W' && bytes[9] == 'E' && bytes[10] == 'B' && bytes[11] == 'P';
+		if (!jpeg && !png && !webp) {
+			throw new BadRequestException("The uploaded file is not a supported image");
+		}
 	}
 
 	private String extractValidExtension(String originalFilename) {

@@ -1,48 +1,33 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
-import axiosClient, { TOKEN_KEY } from '../api/axiosClient'
+import axiosClient, { setAccessToken } from '../api/axiosClient'
 
-const USER_KEY = 'aurum_user'
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
-  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY))
-  const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem(USER_KEY)
-    try {
-      return saved ? JSON.parse(saved) : null
-    } catch {
-      return null
-    }
-  })
-  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)))
+  const [token, setToken] = useState(null)
+  const [user, setUser] = useState(null)
+  const [loading, setLoading] = useState(true)
 
   const clearSession = useCallback(() => {
-    localStorage.removeItem(TOKEN_KEY)
-    localStorage.removeItem(USER_KEY)
+    setAccessToken(null)
     setToken(null)
     setUser(null)
   }, [])
 
   const saveSession = useCallback((nextToken, nextUser) => {
-    localStorage.setItem(TOKEN_KEY, nextToken)
-    localStorage.setItem(USER_KEY, JSON.stringify(nextUser))
+    setAccessToken(nextToken)
     setToken(nextToken)
     setUser(nextUser)
   }, [])
 
-  // Re-verify stored JWT on page load so login persists safely across refreshes
+  // A refresh cookie restores the short-lived access token after a page reload.
   useEffect(() => {
-    if (!token) {
-      setLoading(false)
-      return
-    }
     let active = true
     axiosClient
-      .get('/auth/me')
-      .then((res) => {
+      .post('/auth/refresh')
+      .then(({ data }) => {
         if (!active) return
-        setUser(res.data)
-        localStorage.setItem(USER_KEY, JSON.stringify(res.data))
+        saveSession(data.token, data.user)
       })
       .catch(() => {
         if (active) clearSession()
@@ -53,7 +38,7 @@ export function AuthProvider({ children }) {
     return () => {
       active = false
     }
-  }, [token, clearSession])
+  }, [clearSession, saveSession])
 
   useEffect(() => {
     const handleUnauthorized = () => clearSession()
@@ -73,8 +58,12 @@ export function AuthProvider({ children }) {
     return res.data.user
   }
 
-  const logout = () => {
-    clearSession()
+  const logout = async () => {
+    try {
+      await axiosClient.post('/auth/logout')
+    } finally {
+      clearSession()
+    }
   }
 
   return (

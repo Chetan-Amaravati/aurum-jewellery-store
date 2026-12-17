@@ -64,7 +64,7 @@ export default function LoginPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="customer@aurum.com"
+              placeholder="you@example.com"
               required
               className="w-full rounded-lg border border-amber-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-gold"
             />
