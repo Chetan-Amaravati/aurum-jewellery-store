@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import AdminRoute from './components/AdminRoute'
 import Footer from './components/Footer'
 import Navbar from './components/Navbar'
@@ -17,6 +17,7 @@ const ProductDetailPage = lazy(() => import('./pages/customer/ProductDetailPage'
 const ProductsPage = lazy(() => import('./pages/customer/ProductsPage'))
 const RegisterPage = lazy(() => import('./pages/customer/RegisterPage'))
 const WishlistPage = lazy(() => import('./pages/customer/WishlistPage'))
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
 function RouteFallback() {
   return <div className="mx-auto max-w-6xl p-6" role="status">Loading page...</div>
@@ -80,7 +81,7 @@ function App() {
                   }
                 />
 
-                <Route path="*" element={<Navigate to="/" replace />} />
+                <Route path="*" element={<NotFoundPage />} />
               </Routes>
               </Suspense>
             </main>
