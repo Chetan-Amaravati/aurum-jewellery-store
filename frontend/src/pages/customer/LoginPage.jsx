@@ -93,6 +93,9 @@ export default function LoginPage() {
             {submitting ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
+        <p className="mt-4 text-center text-sm">
+          <Link to="/forgot-password" className="font-semibold text-maroon hover:underline">Forgot password?</Link>
+        </p>
         <p className="mt-5 text-sm text-center text-neutral-600">
           New to Aurum?{' '}
           <Link to="/register" className="text-maroon font-semibold hover:underline">
