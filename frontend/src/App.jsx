@@ -7,6 +7,7 @@ import Navbar from './components/Navbar'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
+import { FeedbackProvider } from './context/FeedbackContext'
 const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'))
 const CartPage = lazy(() => import('./pages/customer/CartPage'))
 const CheckoutPage = lazy(() => import('./pages/customer/CheckoutPage'))
@@ -35,6 +36,7 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <CartProvider>
+          <FeedbackProvider>
           <div className="min-h-screen flex flex-col bg-ivory text-neutral-900">
             <Navbar />
             <main className="flex-1">
@@ -94,6 +96,7 @@ function App() {
             </main>
             <Footer />
           </div>
+          </FeedbackProvider>
         </CartProvider>
       </AuthProvider>
     </BrowserRouter>

@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import axiosClient from '../../api/axiosClient'
 import { getErrorMessage } from '../../utils/formatters'
+import { useFeedback } from '../../context/FeedbackContext'
 
 const EMPTY_CATEGORY = { name: '', slug: '', description: '', imageUrl: '' }
 
 export default function AdminCategoriesTab({ categories, onCategoriesChanged }) {
+  const { confirm, notify } = useFeedback()
   const [editingId, setEditingId] = useState(null)
   const [form, setForm] = useState(EMPTY_CATEGORY)
   const [error, setError] = useState('')
@@ -54,12 +56,14 @@ export default function AdminCategoriesTab({ categories, onCategoriesChanged }) 
 
   const handleDelete = async (cat) => {
     setError('')
-    if (!window.confirm(`Delete category "${cat.name}"?`)) return
+    if (!await confirm(`Delete category "${cat.name}"?`, 'Delete category')) return
     try {
       await axiosClient.delete(`/admin/categories/${cat.id}`)
       await onCategoriesChanged()
+      notify('Category deleted.')
     } catch (err) {
       setError(getErrorMessage(err, 'Cannot delete category.'))
+      notify(getErrorMessage(err, 'Cannot delete category.'), 'error')
     }
   }
 
