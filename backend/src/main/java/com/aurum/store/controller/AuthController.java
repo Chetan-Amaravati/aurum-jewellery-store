@@ -6,6 +6,8 @@ import com.aurum.store.dto.RegisterRequest;
 import com.aurum.store.dto.UserResponse;
 import com.aurum.store.dto.ForgotPasswordRequest;
 import com.aurum.store.dto.ResetPasswordRequest;
+import com.aurum.store.dto.UpdateProfileRequest;
+import com.aurum.store.dto.ChangePasswordRequest;
 import com.aurum.store.service.PasswordResetService;
 import com.aurum.store.service.AuthService;
 import com.aurum.store.service.RefreshTokenService;
@@ -19,6 +21,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -92,6 +95,17 @@ public class AuthController {
 	@GetMapping("/me")
 	public UserResponse me(Authentication authentication) {
 		return authService.getProfile(authentication.getName());
+	}
+
+	@PutMapping("/me")
+	public UserResponse updateMe(Authentication authentication, @Valid @RequestBody UpdateProfileRequest request) {
+		return authService.updateProfile(authentication.getName(), request);
+	}
+
+	@PostMapping("/change-password")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void changePassword(Authentication authentication, @Valid @RequestBody ChangePasswordRequest request) {
+		authService.changePassword(authentication.getName(), request);
 	}
 
 	private void setRefreshCookie(HttpServletResponse response, String refreshToken) {

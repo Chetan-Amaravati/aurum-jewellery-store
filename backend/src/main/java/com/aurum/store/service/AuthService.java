@@ -68,6 +68,24 @@ public class AuthService {
 		return jwtService.extractEmail(accessToken);
 	}
 
+	@Transactional
+	public UserResponse updateProfile(String email, com.aurum.store.dto.UpdateProfileRequest request) {
+		User user = findByEmail(email);
+		user.setName(request.name().trim());
+		user.setPhone(request.phone() == null ? null : request.phone().trim());
+		return UserResponse.from(userRepository.save(user));
+	}
+
+	@Transactional
+	public void changePassword(String email, com.aurum.store.dto.ChangePasswordRequest request) {
+		User user = findByEmail(email);
+		if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
+			throw new com.aurum.store.exception.BadRequestException("Current password is incorrect");
+		}
+		user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+		userRepository.save(user);
+	}
+
 	public User findByEmail(String email) {
 		return userRepository.findByEmail(email.toLowerCase())
 			.orElseThrow(() -> new ResourceNotFoundException("User not found"));

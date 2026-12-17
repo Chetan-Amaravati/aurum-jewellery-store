@@ -66,6 +66,12 @@ export function AuthProvider({ children }) {
     }
   }
 
+  const updateProfile = async (payload) => {
+    const res = await axiosClient.put('/auth/me', payload)
+    setUser(res.data)
+    return res.data
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -77,6 +83,7 @@ export function AuthProvider({ children }) {
         login,
         register,
         logout,
+        updateProfile,
       }}
     >
       {children}

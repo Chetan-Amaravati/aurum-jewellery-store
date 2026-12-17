@@ -24,6 +24,7 @@ const ForgotPasswordPage = lazy(() => import('./pages/customer/ForgotPasswordPag
 const ResetPasswordPage = lazy(() => import('./pages/customer/ResetPasswordPage'))
 const PolicyPage = lazy(() => import('./pages/PolicyPage'))
 const AddressesPage = lazy(() => import('./pages/customer/AddressesPage'))
+const ProfilePage = lazy(() => import('./pages/customer/ProfilePage'))
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false },
@@ -55,6 +56,7 @@ function App() {
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
                 <Route path="/policies/:policy" element={<PolicyPage />} />
                 <Route path="/addresses" element={<ProtectedRoute><AddressesPage /></ProtectedRoute>} />
+                <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
 
                 <Route
                   path="/wishlist"
