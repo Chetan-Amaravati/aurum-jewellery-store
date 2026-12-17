@@ -5,6 +5,17 @@ export function setPageSeo({ title, description, url, image }) {
   setMeta('property', 'og:description', description)
   setMeta('property', 'og:url', url || window.location.href)
   if (image) setMeta('property', 'og:image', image)
+  setCanonical(url || window.location.href)
+}
+
+function setCanonical(url) {
+  let link = document.head.querySelector('link[rel="canonical"]')
+  if (!link) {
+    link = document.createElement('link')
+    link.setAttribute('rel', 'canonical')
+    document.head.appendChild(link)
+  }
+  link.setAttribute('href', url)
 }
 
 function setMeta(attribute, key, content) {
