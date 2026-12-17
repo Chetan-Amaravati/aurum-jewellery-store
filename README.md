@@ -40,6 +40,10 @@ With `SEED_DEMO_DATA=true`, first startup on an empty database allows `DataIniti
 - Demo accounts (see `docs/05-test-credentials.md`)
 
 For production deployments, omit `SEED_DEMO_DATA` (it defaults to `false`) and configure a strong `JWT_SECRET`.
+If no admin exists, production startup requires `ADMIN_BOOTSTRAP_EMAIL` and
+`ADMIN_BOOTSTRAP_PASSWORD`. Use a strong bootstrap password, change it after
+the first login if supported by the deployment process, and remove bootstrap
+credentials from hosting configuration after the admin is created.
 
 ### Spring profiles
 - `dev` is the local default and may use local database defaults.
