@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import AdminRoute from './components/AdminRoute'
 import Footer from './components/Footer'
@@ -18,6 +19,11 @@ const ProductsPage = lazy(() => import('./pages/customer/ProductsPage'))
 const RegisterPage = lazy(() => import('./pages/customer/RegisterPage'))
 const WishlistPage = lazy(() => import('./pages/customer/WishlistPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false },
+  },
+})
 
 function RouteFallback() {
   return <div className="mx-auto max-w-6xl p-6" role="status">Loading page...</div>
@@ -25,6 +31,7 @@ function RouteFallback() {
 
 function App() {
   return (
+    <QueryClientProvider client={queryClient}>
     <BrowserRouter>
       <AuthProvider>
         <CartProvider>
@@ -90,6 +97,7 @@ function App() {
         </CartProvider>
       </AuthProvider>
     </BrowserRouter>
+    </QueryClientProvider>
   )
 }
 

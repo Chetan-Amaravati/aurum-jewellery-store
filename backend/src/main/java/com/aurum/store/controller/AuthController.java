@@ -4,6 +4,9 @@ import com.aurum.store.dto.AuthResponse;
 import com.aurum.store.dto.LoginRequest;
 import com.aurum.store.dto.RegisterRequest;
 import com.aurum.store.dto.UserResponse;
+import com.aurum.store.dto.ForgotPasswordRequest;
+import com.aurum.store.dto.ResetPasswordRequest;
+import com.aurum.store.service.PasswordResetService;
 import com.aurum.store.service.AuthService;
 import com.aurum.store.service.RefreshTokenService;
 import jakarta.servlet.http.HttpServletResponse;
@@ -28,6 +31,7 @@ public class AuthController {
 
 	private final AuthService authService;
 	private final RefreshTokenService refreshTokenService;
+	private final PasswordResetService passwordResetService;
 
 	@Value("${app.auth.cookie-secure:false}")
 	private boolean cookieSecure;
@@ -71,6 +75,18 @@ public class AuthController {
 			refreshTokenService.revoke(refreshToken);
 		}
 		clearRefreshCookie(response);
+	}
+
+	@PostMapping("/forgot-password")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+		passwordResetService.requestReset(request.email());
+	}
+
+	@PostMapping("/reset-password")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+		passwordResetService.reset(request.token(), request.password());
 	}
 
 	@GetMapping("/me")
