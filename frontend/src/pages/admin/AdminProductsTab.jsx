@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import axiosClient from '../../api/axiosClient'
 import { formatInr, getErrorMessage, resolveAssetUrl } from '../../utils/formatters'
+import { useFeedback } from '../../context/FeedbackContext'
 
 const INITIAL_FORM = {
   categoryId: '',
@@ -13,6 +14,7 @@ const INITIAL_FORM = {
 }
 
 export default function AdminProductsTab({ categories, onDataChanged }) {
+  const { confirm, notify } = useFeedback()
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -130,13 +132,15 @@ export default function AdminProductsTab({ categories, onDataChanged }) {
   }
 
   const handleSoftDelete = async (product) => {
-    if (!window.confirm(`Archive "${product.name}" from the storefront?`)) return
+    if (!await confirm(`Archive "${product.name}" from the storefront?`, 'Archive product')) return
     try {
       await axiosClient.delete(`/admin/products/${product.id}`)
       await loadProducts()
       onDataChanged?.()
+      notify('Product archived.')
     } catch (err) {
       setError(getErrorMessage(err, 'Could not archive product.'))
+      notify(getErrorMessage(err, 'Could not archive product.'), 'error')
     }
   }
 

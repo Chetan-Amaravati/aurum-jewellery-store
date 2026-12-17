@@ -128,7 +128,7 @@ class OrderServiceTest {
 	@Test
 	void verifyPaymentSuccessUpdatesOrderReducesStockAndClearsCart() {
 		User customer = sampleCustomer();
-		Product necklace = sampleProduct(1);
+		Product necklace = sampleProduct(3);
 		Order order = Order.builder()
 			.id(99L)
 			.user(customer)
@@ -149,6 +149,10 @@ class OrderServiceTest {
 		when(orderRepository.findById(99L)).thenReturn(Optional.of(order));
 		when(razorpayGatewayService.verifySignature("order_rp_123", "pay_1", "good_sig")).thenReturn(true);
 		when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+		when(productRepository.decrementStockIfAvailable(5L, 2)).thenAnswer(inv -> {
+			necklace.setStock(necklace.getStock() - 2);
+			return 1;
+		});
 
 		OrderResponse resp = orderService.verifyPayment(
 			"customer@aurum.com",
@@ -157,7 +161,7 @@ class OrderServiceTest {
 
 		assertEquals(PaymentStatus.PAID, resp.paymentStatus());
 		assertEquals(OrderStatus.CONFIRMED, resp.status());
-		assertEquals(0, necklace.getStock());
+		assertEquals(1, necklace.getStock());
 		verify(cartItemRepository).deleteByUserId(10L);
 	}
 

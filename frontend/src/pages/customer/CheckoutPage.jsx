@@ -1,9 +1,31 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import axiosClient from '../../api/axiosClient'
 import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../context/CartContext'
 import { formatInr, getErrorMessage } from '../../utils/formatters'
+
+function loadRazorpayScript() {
+  return new Promise((resolve, reject) => {
+    if (window.Razorpay) {
+      resolve()
+      return
+    }
+    const existing = document.querySelector('script[data-aurum-razorpay]')
+    if (existing) {
+      existing.addEventListener('load', resolve, { once: true })
+      existing.addEventListener('error', () => reject(new Error('Razorpay script failed to load')), { once: true })
+      return
+    }
+    const script = document.createElement('script')
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js'
+    script.async = true
+    script.dataset.aurumRazorpay = 'true'
+    script.onload = resolve
+    script.onerror = () => reject(new Error('Razorpay script failed to load'))
+    document.head.appendChild(script)
+  })
+}
 
 export default function CheckoutPage() {
   const { user } = useAuth()
@@ -20,6 +42,17 @@ export default function CheckoutPage() {
   const [error, setError] = useState('')
   const [statusMessage, setStatusMessage] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [savedAddresses, setSavedAddresses] = useState([])
+
+  useEffect(() => {
+    let active = true
+    axiosClient.get('/addresses')
+      .then((res) => {
+        if (active) setSavedAddresses(res.data)
+      })
+      .catch(() => {})
+    return () => { active = false }
+  }, [])
 
   const items = cart?.items || []
 
@@ -38,6 +71,18 @@ export default function CheckoutPage() {
     return ''
   }
 
+  const applyAddress = (event) => {
+    const address = savedAddresses.find((item) => String(item.id) === event.target.value)
+    if (!address) return
+    setForm({
+      shipName: address.recipientName,
+      shipPhone: address.phone,
+      shipAddress: address.addressLine,
+      shipCity: address.city,
+      shipPincode: address.pincode,
+    })
+  }
+
   const handleCheckout = async (e) => {
     e.preventDefault()
     setError('')
@@ -49,6 +94,12 @@ export default function CheckoutPage() {
       return
     }
 
+    try {
+      await loadRazorpayScript()
+    } catch (scriptError) {
+      setError(getErrorMessage(scriptError, 'Razorpay Checkout script failed to load.'))
+      return
+    }
     if (typeof window.Razorpay !== 'function') {
       setError('Razorpay Checkout script failed to load. Please refresh the page and try again.')
       return
@@ -167,6 +218,24 @@ export default function CheckoutPage() {
           <h2 className="font-display text-xl text-maroon font-semibold mb-2">
             Shipping Details
           </h2>
+
+          {savedAddresses.length > 0 ? (
+            <label className="block text-xs font-semibold text-neutral-700">
+              Use a saved address
+              <select
+                defaultValue=""
+                onChange={applyAddress}
+                className="mt-1 w-full rounded-lg border border-amber-200 px-3.5 py-2.5 text-sm"
+              >
+                <option value="">Enter manually</option>
+                {savedAddresses.map((address) => (
+                  <option key={address.id} value={address.id}>
+                    {address.label} - {address.addressLine}, {address.city}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>

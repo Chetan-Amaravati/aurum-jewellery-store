@@ -1,14 +1,22 @@
 import axios from 'axios'
 
-const TOKEN_KEY = 'aurum_token'
+let accessToken = null
+
+const setAccessToken = (token) => {
+  accessToken = token
+}
+
+const getAccessToken = () => accessToken
 
 // Central Axios client so every API call shares the same backend base URL and JWT handling
 const axiosClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080/api',
+  baseURL: import.meta.env.PROD ? '/api' : (import.meta.env.VITE_API_URL || 'http://localhost:8080/api'),
+  withCredentials: true,
+  timeout: 15000,
 })
 
 axiosClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem(TOKEN_KEY)
+  const token = getAccessToken()
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
@@ -24,13 +32,12 @@ axiosClient.interceptors.response.use(
       requestUrl.includes('/auth/login') || requestUrl.includes('/auth/register')
 
     if (status === 401 && !isAuthEndpoint) {
-      localStorage.removeItem(TOKEN_KEY)
-      localStorage.removeItem('aurum_user')
+      setAccessToken(null)
       window.dispatchEvent(new Event('aurum:unauthorized'))
     }
     return Promise.reject(error)
   }
 )
 
-export { TOKEN_KEY }
+export { getAccessToken, setAccessToken }
 export default axiosClient

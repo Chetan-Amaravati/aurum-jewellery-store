@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://aurum-jewellery-store.vercel.app/sitemap.xml

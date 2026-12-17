@@ -64,7 +64,7 @@ export default function LoginPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="customer@aurum.com"
+              placeholder="you@example.com"
               required
               className="w-full rounded-lg border border-amber-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-gold"
             />
@@ -93,13 +93,9 @@ export default function LoginPage() {
             {submitting ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
-
-        <div className="mt-6 pt-5 border-t border-amber-100 text-xs text-neutral-600 space-y-1.5">
-          <p className="font-semibold text-neutral-700">Demo Credentials:</p>
-          <p>Customer: customer@aurum.com / Customer@123</p>
-          <p>Admin: admin@aurum.com / Admin@123</p>
-        </div>
-
+        <p className="mt-4 text-center text-sm">
+          <Link to="/forgot-password" className="font-semibold text-maroon hover:underline">Forgot password?</Link>
+        </p>
         <p className="mt-5 text-sm text-center text-neutral-600">
           New to Aurum?{' '}
           <Link to="/register" className="text-maroon font-semibold hover:underline">

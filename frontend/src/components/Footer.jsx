@@ -51,6 +51,13 @@ export default function Footer() {
           <p className="text-xs text-ivory/60 mt-4">
             Demo store • Razorpay Test Mode enabled
           </p>
+          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-ivory/80">
+            <Link to="/policies/privacy" className="hover:text-gold">Privacy</Link>
+            <Link to="/policies/terms" className="hover:text-gold">Terms</Link>
+            <Link to="/policies/shipping" className="hover:text-gold">Shipping</Link>
+            <Link to="/policies/returns" className="hover:text-gold">Returns</Link>
+            <Link to="/policies/contact" className="hover:text-gold">Contact</Link>
+          </div>
         </div>
       </div>
 

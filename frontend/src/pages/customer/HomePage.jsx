@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import axiosClient from '../../api/axiosClient'
 import ProductCard from '../../components/ProductCard'
 import { getErrorMessage, resolveAssetUrl } from '../../utils/formatters'
+import { setPageSeo } from '../../utils/seo'
 
 const HERO_SLIDES = [
   {
@@ -44,6 +45,12 @@ const CATEGORY_FALLBACK_BACKGROUNDS = {
 }
 
 export default function HomePage() {
+  useEffect(() => {
+    setPageSeo({
+      title: 'Aurum Jewellery Store | Gold, Silver & Diamond',
+      description: 'Shop gold, silver and diamond jewellery from Aurum.',
+    })
+  }, [])
   const [activeSlide, setActiveSlide] = useState(0)
   const [categories, setCategories] = useState([])
   const [newestProducts, setNewestProducts] = useState([])
